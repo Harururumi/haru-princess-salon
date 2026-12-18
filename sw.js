@@ -1,5 +1,5 @@
-// 하루 공주 살롱 오프라인 캐시 (v6.3 본체는 그대로, 불러오기 파일만 저장)
-const CACHE = 'haru-salon-v6.3-offline6';
+// 하루 공주 살롱 오프라인 캐시 (v6.4 본체는 그대로, 불러오기 파일만 저장)
+const CACHE = 'haru-salon-v6.4-offline7';
 const PARTS = Array.from({length: 19}, (_, i) =>
   'parts/part-' + String(i).padStart(2, '0') + '.txt?v=5.8');
 const ASSETS = ['./', 'index.html', ...PARTS];
