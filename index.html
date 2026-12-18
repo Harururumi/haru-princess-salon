@@ -10,8 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="하루 공주 살롱" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#ffd9ec" />
+<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZmZDllYyIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE4MHgxODAiLCJzcmMiOiJhcHBsZS10b3VjaC1pY29uLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sImxhbmciOiJrbyIsIm5hbWUiOiLtlZjro6gg6rO17KO8IOyCtOuhsSIsIm9yaWVudGF0aW9uIjoiYW55Iiwic2NvcGUiOiIuLi8iLCJzaG9ydF9uYW1lIjoi6rO17KO8IOyCtOuhsSIsInN0YXJ0X3VybCI6Ii4uL2luZGV4Lmh0bWwiLCJ0aGVtZV9jb2xvciI6IiNmZmQ5ZWMifQ==" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
@@ -1187,6 +1188,80 @@
   body.ballroom .stage .princess-box { height: min(98cqh, 146cqw); bottom: 1cqh; }
   body.ballroom .stage .princess-box.has-wings { height: min(98cqh, 124cqw); }
   body.ballroom #hairBox { height: min(98cqh, 136cqw); bottom: 1cqh; }
+
+  /* ---------- full-bleed to every edge (v5.5) ----------
+     Kim's v5.4 screenshot (GitHub build on the phone): the right ~18%
+     of the screen stayed white and the app sat narrow beside it. The
+     pink gradient lived only on body, html had no background at all,
+     and nothing claimed the safe-area strip on the side (Dynamic
+     Island side / unfolded edge), so that strip rendered white.
+     Now html itself is painted the same gradient, the body is fixed
+     to the full dynamic viewport, and with viewport-fit=cover +
+     black-translucent status bar the background runs under every
+     safe area while the controls pad themselves clear of it
+     (top/left/right insets below), so no white strip is left and no
+     button hides under the island. The home cards also lose their
+     640px cap so the content, not just the background, stretches
+     into the side space on unfolded / iPad widths. */
+  html {
+    background: #ffd9ec;
+    background-image: linear-gradient(160deg, #ffe3f1 0%, #ffd3e8 38%, #e6dcff 78%, #d3ecff 100%);
+  }
+  html, body { width: 100%; }
+  body { position: fixed; inset: 0; width: 100dvw; height: 100dvh; }
+  .screen { width: 100%; }
+  .room-cards { max-width: 1100px; }
+  .topbar {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+  body.ballroom .topbar { padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+  #home .home-main {
+    padding-left: max(18px, env(safe-area-inset-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right, 0px));
+  }
+  .stage-wrap {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+  body.ballroom .stage-wrap { padding-left: 0; padding-right: 0; }
+  .panel {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+  #version { right: calc(8px + env(safe-area-inset-right, 0px)); }
+
+  /* wide but still portrait (unfolded phone held upright, iPad
+     portrait): the row layout squeezed the cards into the strip
+     beside a tall hero. Stack like the folded screen instead, but
+     sized up so hero + cards fill the whole width and height. */
+  @media (min-width: 520px) and (max-aspect-ratio: 4/5) {
+    #home .home-main { flex-direction: column; gap: 12px; padding-top: 2px; padding-bottom: 14px; }
+    #heroBox { height: clamp(150px, 22dvh, 280px); }
+    .room-cards { width: 100%; max-width: none; flex: 0 1 auto; gap: 12px; }
+    .room-card { min-height: clamp(78px, 11dvh, 112px); padding: 12px 18px; }
+    .room-card img { width: 82px; height: 82px; }
+    .room-card .rc-name { font-size: clamp(25px, 4.6vw, 36px); }
+    .room-card.wide .rc-name { font-size: clamp(29px, 5.4vw, 42px); }
+    .room-card .rc-desc { display: block; font-size: 16px; }
+    body.ballroom #heroBox { height: 44dvh; }
+    body.ballroom .room-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    body.ballroom .room-card { flex-direction: column; justify-content: center; text-align: center;
+      min-height: 82px; padding: 8px 5px; gap: 4px; }
+    body.ballroom .room-card.wide { grid-column: span 3; flex-direction: row; min-height: 60px; }
+    body.ballroom .room-card img { width: 46px; height: 46px; }
+    body.ballroom .room-card .rc-name { font-size: 19px; }
+    body.ballroom .room-card.wide .rc-name { font-size: 24px; }
+    body.ballroom .room-card .rc-desc { display: none; }
+  }
+  /* very wide landscape: three card columns fill the side space */
+  @media (min-width: 1280px) and (min-aspect-ratio: 1/1) {
+    .room-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .room-card.wide { grid-column: span 3; }
+    .room-card img { width: 64px; height: 64px; }
+    #heroBox { height: min(86dvh, 820px); }
+  }
 </style>
 </head>
 <body>
@@ -1566,7 +1641,7 @@
   </div>
 </section>
 
-<div id="version">v5.4</div>
+<div id="version">v5.5</div>
 
 <script>
 "use strict";
