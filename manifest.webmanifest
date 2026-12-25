@@ -1,0 +1,20 @@
+{
+  "name": "하루 공주 살롱",
+  "short_name": "공주 살롱",
+  "lang": "ko",
+  "start_url": "./",
+  "id": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffd9ec",
+  "theme_color": "#ffd9ec",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

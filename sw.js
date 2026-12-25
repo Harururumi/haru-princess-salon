@@ -1,54 +1,6 @@
-// 하루 공주 살롱 오프라인 캐시 (v6.4 본체는 그대로, 불러오기 파일만 저장)
-const CACHE = 'haru-salon-v6.4-offline7';
-const PARTS = Array.from({length: 19}, (_, i) =>
-  'parts/part-' + String(i).padStart(2, '0') + '.txt?v=5.8');
-const ASSETS = ['./', 'index.html', ...PARTS];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  const isPart = url.pathname.includes('/parts/');
-  if (isPart) {
-    // 버전이 주소에 붙은 parts는 저장된 것을 먼저 쓴다 (데이터 없이 열림).
-    event.respondWith(
-      caches.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      }))
-    );
-    return;
-  }
-  // 로더(index)는 온라인이면 항상 새것을 받아 버전이 밀리지 않게 하고,
-  // 데이터가 없을 때만 저장된 것을 쓴다.
-  event.respondWith(
-    fetch(event.request).then((res) => {
-      if (res && res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-      }
-      return res;
-    }).catch(() => caches.match(event.request)
-      .then((cached) => cached || caches.match('index.html')))
-  );
-});
+// 하루 공주 살롱 오프라인 캐시 v6.8 (cache-first)
+const CACHE='haru-princess-salon-v6.8-offline4';
+const ASSETS=["./", "index.html", "manifest.webmanifest", "icon.svg", "parts-v68/part-00.txt?v=6.8", "parts-v68/part-01.txt?v=6.8", "parts-v68/part-02.txt?v=6.8", "parts-v68/part-03.txt?v=6.8", "parts-v68/part-04.txt?v=6.8", "parts-v68/part-05.txt?v=6.8", "parts-v68/part-06.txt?v=6.8", "parts-v68/part-07.txt?v=6.8", "parts-v68/part-08.txt?v=6.8", "parts-v68/part-09.txt?v=6.8", "parts-v68/part-10.txt?v=6.8", "parts-v68/part-11.txt?v=6.8", "parts-v68/part-12.txt?v=6.8", "parts-v68/part-13.txt?v=6.8", "parts-v68/part-14.txt?v=6.8", "parts-v68/part-15.txt?v=6.8", "parts-v68/part-16.txt?v=6.8", "parts-v68/part-17.txt?v=6.8", "parts-v68/part-18.txt?v=6.8"];
+self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);for(const a of ASSETS){let ok=false;for(let t=0;t<4&&!ok;t++){try{await c.add(new Request(a,{cache:'reload'}));ok=true}catch(err){await new Promise(r=>setTimeout(r,700))}}if(!ok)throw new Error('precache '+a)}await self.skipWaiting()})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})())});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith((async()=>{const hit=await caches.match(e.request,{ignoreSearch:true});if(hit){fetch(e.request).then(r=>{if(r&&r.ok)caches.open(CACHE).then(c=>c.put(e.request,r))}).catch(()=>{});return hit}try{const r=await fetch(e.request);if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return r}catch(err){return (await caches.match('index.html',{ignoreSearch:true}))||Response.error()}})())});
